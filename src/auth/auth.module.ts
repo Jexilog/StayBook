@@ -3,9 +3,9 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
-import { AuthService } from '../auth/auth.service.js';
-import { AuthController } from '../auth/auth.controller.js';
-import { JwtStrategy } from '../auth/jwt.strategy.js';
+import { AuthService } from './auth.service.js';
+import { AuthController } from './auth.controller.js';
+import { JwtStrategy } from './jwt.strategy.js';
 import { UsersModule } from '../users/users.module.js';
 
 @Module({
@@ -17,9 +17,9 @@ import { UsersModule } from '../users/users.module.js';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET'),
+        secret: config.getOrThrow<string>('JWT_SECRET'),
         signOptions: {
-          expiresIn: '1h',
+          expiresIn: (config.get<string>('JWT_EXPIRES_IN') ?? '1h') as any,
         },
       }),
     }),
@@ -27,9 +27,6 @@ import { UsersModule } from '../users/users.module.js';
 
   controllers: [AuthController],
 
-  providers: [
-    AuthService,
-    JwtStrategy,
-  ],
+  providers: [AuthService, JwtStrategy],
 })
 export class AuthModule {}

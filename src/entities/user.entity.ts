@@ -19,8 +19,8 @@ export class User {
   @Column({ name: 'Password', length: 255 })
   Password: string;
 
-  @Column({ name: 'PhoneNo', length: 20, nullable: true })
-  PhoneNo: string;
+  @Column({ name: 'PhoneNo', type: 'varchar', length: 20, nullable: true })
+  PhoneNo: string | null;
 
   @Column({ name: 'Role', default: 'Customer', length: 50 })
   Role: string;
