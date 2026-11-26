@@ -4,12 +4,14 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { PaymentsService } from './payments.service.js';
 import { CreatePaymentDto } from './dto/create-payment.dto.js';
+import { UpdatePaymentDto } from './dto/update-payment.dto.js';
 import { QueryPaymentsDto } from './dto/query-payments.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -47,10 +49,23 @@ export class PaymentsController {
     };
   }
 
-  // POST /api/v1/payments (staff)
-  @Roles(Role.Staff)
+  // POST /api/v1/payments
+  // Customers pay their own reservations (recorded as Pending); staff can record any.
   @Post()
-  async create(@Body() dto: CreatePaymentDto) {
-    return { success: true, data: await this.paymentsService.create(dto) };
+  async create(@Body() dto: CreatePaymentDto, @CurrentUser() user: AuthUser) {
+    return {
+      success: true,
+      data: await this.paymentsService.create(dto, user),
+    };
+  }
+
+  // PATCH /api/v1/payments/:paymentId (staff) - verify, fail or refund a payment
+  @Roles(Role.Staff)
+  @Patch(':paymentId')
+  async update(
+    @Param('paymentId', ParseIntPipe) id: number,
+    @Body() dto: UpdatePaymentDto,
+  ) {
+    return { success: true, data: await this.paymentsService.update(id, dto) };
   }
 }

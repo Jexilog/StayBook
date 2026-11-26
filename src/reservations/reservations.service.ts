@@ -11,6 +11,8 @@ import { Repository } from 'typeorm';
 import { Reservation } from '../entities/reservation.entity.js';
 import { ReservationRoom } from '../entities/reservation-room.entity.js';
 import { User } from '../entities/user.entity.js';
+import { Room } from '../entities/room.entity.js';
+import { releaseRooms } from './room-status.js';
 import { isStaff } from '../auth/roles.js';
 import type { AuthUser } from '../auth/roles.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
@@ -45,12 +47,18 @@ export class ReservationsService {
     @InjectRepository(ReservationRoom)
     private readonly reservationRooms: Repository<ReservationRoom>,
     @InjectRepository(User) private readonly users: Repository<User>,
+    @InjectRepository(Room) private readonly rooms: Repository<Room>,
   ) {}
 
-  // Staff see everything; customers only see their own reservations.
-  findAll(user: AuthUser): Promise<Reservation[]> {
+  // Staff see everything (optionally for one user); customers only see their own.
+  findAll(user: AuthUser, userId?: number): Promise<Reservation[]> {
+    if (!isStaff(user.role) && userId !== undefined && userId !== user.userId) {
+      throw new ForbiddenException('You can only view your own reservations');
+    }
+
+    const ownerId = isStaff(user.role) ? userId : user.userId;
     return this.reservations.find({
-      where: isStaff(user.role) ? {} : { UserID: user.userId },
+      where: ownerId === undefined ? {} : { UserID: ownerId },
       order: { ReservationID: 'DESC' },
     });
   }
@@ -86,10 +94,19 @@ export class ReservationsService {
       ownerId = dto.UserID;
     }
 
+    if (
+      dto.BookingStatus !== undefined &&
+      dto.BookingStatus !== 'Pending' &&
+      !isStaff(user.role)
+    ) {
+      throw new ForbiddenException('Only staff can set the booking status');
+    }
+
     this.assertDateRange(dto.CheckInDate, dto.CheckOutDate);
 
     const reservation = this.reservations.create({
       UserID: ownerId,
+      BookingStatus: dto.BookingStatus ?? 'Pending',
       BookingReference: newBookingReference(),
       CheckInDate: dateOnly(dto.CheckInDate),
       CheckOutDate: dateOnly(dto.CheckOutDate),
@@ -164,6 +181,14 @@ export class ReservationsService {
       reservation.BookingStatus = dto.BookingStatus;
     }
     await this.reservations.save(reservation);
+
+    // Cancelled, Completed or back to Pending: free the rooms.
+    if (
+      dto.BookingStatus !== undefined &&
+      dto.BookingStatus !== 'Confirmed'
+    ) {
+      await releaseRooms(this.reservationRooms, this.rooms, id);
+    }
 
     // Dates changed: recompute nights, subtotals and the total.
     if (assigned.length > 0) {

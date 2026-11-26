@@ -7,10 +7,12 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ReservationsService } from './reservations.service.js';
 import { ReservationRoomsService } from './reservation-rooms.service.js';
+import { QueryReservationsDto } from './dto/query-reservations.dto.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
 import { ReplaceReservationDto } from './dto/replace-reservation.dto.js';
 import { UpdateReservationDto } from './dto/update-reservation.dto.js';
@@ -38,12 +40,15 @@ export class ReservationsController {
     };
   }
 
-  // GET /api/v1/reservations
+  // GET /api/v1/reservations?userId=7
   @Get()
-  async findAll(@CurrentUser() user: AuthUser) {
+  async findAll(
+    @Query() query: QueryReservationsDto,
+    @CurrentUser() user: AuthUser,
+  ) {
     return {
       success: true,
-      data: await this.reservationsService.findAll(user),
+      data: await this.reservationsService.findAll(user, query.userId),
     };
   }
 

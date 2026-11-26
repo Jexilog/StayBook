@@ -1,11 +1,14 @@
 import {
   IsEmail,
-  IsString,
-  MinLength,
-  MaxLength,
+  IsIn,
   IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { Role } from '../roles.js';
 
 export class RegisterDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -25,4 +28,15 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(72)
   password: string;
+
+  // Defaults to Customer. Admin accounts cannot be self-registered.
+  @IsOptional()
+  @IsIn([Role.Customer, Role.Staff])
+  role?: string;
+
+  // Required when role is Staff: must match STAFF_REGISTRATION_CODE in .env
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  staffCode?: string;
 }

@@ -11,6 +11,7 @@ import { RoomType } from '../entities/room-type.entity.js';
 import { ReservationRoom } from '../entities/reservation-room.entity.js';
 import { QueryRoomsDto } from './dto/query-rooms.dto.js';
 import { UpdateRoomDto } from './dto/update-room.dto.js';
+import { CreateRoomDto } from './dto/create-room.dto.js';
 
 @Injectable()
 export class RoomsService {
@@ -33,6 +34,27 @@ export class RoomsService {
     const room = await this.rooms.findOne({ where: { RoomID: id } });
     if (!room) throw new NotFoundException(`Room ${id} not found`);
     return room;
+  }
+
+  async create(dto: CreateRoomDto): Promise<Room> {
+    const type = await this.roomTypes.findOne({
+      where: { RoomTypeID: dto.RoomTypeID },
+    });
+    if (!type) throw new BadRequestException('RoomTypeID does not exist');
+
+    const clash = await this.rooms.findOne({
+      where: { RoomNumber: dto.RoomNumber },
+    });
+    if (clash) throw new ConflictException('Room number is already in use');
+
+    return this.rooms.save(
+      this.rooms.create({
+        RoomNumber: dto.RoomNumber,
+        RoomTypeID: dto.RoomTypeID,
+        Floor: dto.Floor,
+        Status: 'Available',
+      }),
+    );
   }
 
   async update(id: number, dto: UpdateRoomDto): Promise<Room> {

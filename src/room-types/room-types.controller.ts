@@ -17,9 +17,9 @@ export class RoomTypesController {
     return { success: true, data: roomTypes };
   }
 
-  // POST /api/v1/room-types (staff)
+  // POST /api/v1/room-types (admin)
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.Staff)
+  @Roles(Role.Admin)
   @Post()
   async create(@Body() dto: CreateRoomTypeDto) {
     const roomType = await this.roomTypesService.create(dto);

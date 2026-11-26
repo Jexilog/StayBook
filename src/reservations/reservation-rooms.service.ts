@@ -57,7 +57,7 @@ export class ReservationRoomsService {
       relations: { roomType: true },
     });
     if (!room) throw new NotFoundException(`Room ${dto.RoomID} not found`);
-    if (room.Status !== 'Available') {
+    if (room.Status === 'Maintenance') {
       throw new ConflictException(`Room ${room.RoomNumber} is not available`);
     }
 

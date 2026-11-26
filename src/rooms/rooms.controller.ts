@@ -7,12 +7,14 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { RoomsService } from './rooms.service.js';
 import { QueryRoomsDto } from './dto/query-rooms.dto.js';
 import { UpdateRoomDto } from './dto/update-room.dto.js';
+import { CreateRoomDto } from './dto/create-room.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
@@ -34,9 +36,17 @@ export class RoomsController {
     return { success: true, data: await this.roomsService.findOne(roomId) };
   }
 
-  // PATCH /api/v1/rooms/:roomId (staff)
+  // POST /api/v1/rooms (admin)
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.Staff)
+  @Roles(Role.Admin)
+  @Post()
+  async create(@Body() dto: CreateRoomDto) {
+    return { success: true, data: await this.roomsService.create(dto) };
+  }
+
+  // PATCH /api/v1/rooms/:roomId (admin)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.Admin)
   @Patch(':roomId')
   async update(
     @Param('roomId', ParseIntPipe) roomId: number,

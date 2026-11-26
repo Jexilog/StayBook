@@ -4,6 +4,11 @@ export const Role = {
   Admin: 'Admin',
 } as const;
 
+export type RoleName = (typeof Role)[keyof typeof Role];
+
+// Every valid role, used to validate role assignments.
+export const ALL_ROLES: RoleName[] = Object.values(Role);
+
 export interface AuthUser {
   userId: number;
   email: string;
