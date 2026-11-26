@@ -6,6 +6,7 @@ import {
   IsString,
   MaxLength,
   MinLength,
+  Matches,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { ALL_ROLES } from '../../auth/roles.js';
@@ -27,10 +28,14 @@ export class CreateUserDto {
   email: string;
 
   @IsString()
+  @Matches(/\S/, { message: 'password cannot be blank' })
   @MinLength(8)
   @MaxLength(72)
   password: string;
 
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() || undefined : value,
+  )
   @IsOptional()
   @IsString()
   @MaxLength(20)

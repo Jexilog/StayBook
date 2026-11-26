@@ -1,14 +1,20 @@
-import { IsDateString, IsIn, IsInt, IsOptional, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsInt,
+  Min,
+  ValidateIf,
+} from 'class-validator';
 
 export class CreateReservationDto {
   // Staff only: book on behalf of a customer. Defaults to the requester.
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsInt()
   @Min(1)
   UserID?: number;
 
   // Staff only: a walk-in guest can be booked straight in as Confirmed.
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsIn(['Pending', 'Confirmed'])
   BookingStatus?: string;
 

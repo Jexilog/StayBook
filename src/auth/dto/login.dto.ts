@@ -1,4 +1,8 @@
-import { IsEmail, IsString } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  Matches,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class LoginDto {
@@ -9,5 +13,6 @@ export class LoginDto {
   email: string;
 
   @IsString()
+  @Matches(/\S/, { message: 'password cannot be blank' })
   password: string;
 }

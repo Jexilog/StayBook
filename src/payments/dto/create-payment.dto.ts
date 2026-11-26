@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   IsIn,
   IsInt,
@@ -19,6 +20,7 @@ export class CreatePaymentDto {
   @Min(0.01)
   Amount: number;
 
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
@@ -28,6 +30,9 @@ export class CreatePaymentDto {
   @IsIn(PAYMENT_STATUSES)
   PaymentStatus?: string;
 
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() || undefined : value,
+  )
   @IsOptional()
   @IsString()
   @MaxLength(100)

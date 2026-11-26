@@ -6,6 +6,7 @@ import {
   IsString,
   MaxLength,
   MinLength,
+  Matches,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { Role } from '../roles.js';
@@ -25,6 +26,7 @@ export class RegisterDto {
   email: string;
 
   @IsString()
+  @Matches(/\S/, { message: 'password cannot be blank' })
   @MinLength(8)
   @MaxLength(72)
   password: string;
